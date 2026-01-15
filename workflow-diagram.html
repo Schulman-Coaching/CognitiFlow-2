@@ -1,0 +1,530 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Interactive Workflow Diagram - CognitiFlow</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f8f9fa;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        header {
+            background: linear-gradient(135deg, #1e3a5f 0%, #2d5a8c 100%);
+            color: white;
+            padding: 2rem;
+            text-align: center;
+            border-radius: 10px;
+            margin-bottom: 2rem;
+        }
+
+        header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .controls {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 10px;
+            margin-bottom: 2rem;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        .controls h3 {
+            color: #1e3a5f;
+            margin-bottom: 1rem;
+        }
+
+        .workflow-selector {
+            display: flex;
+            gap: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .workflow-btn {
+            padding: 10px 20px;
+            background: #e9ecef;
+            border: 2px solid transparent;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+
+        .workflow-btn:hover {
+            background: #dee2e6;
+        }
+
+        .workflow-btn.active {
+            background: #4fc3f7;
+            color: white;
+            border-color: #1e3a5f;
+        }
+
+        .diagram-container {
+            background: white;
+            padding: 2rem;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            margin-bottom: 2rem;
+        }
+
+        .workflow-diagram {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .workflow-row {
+            display: grid;
+            grid-template-columns: 2fr 1fr 2fr;
+            gap: 1.5rem;
+            align-items: center;
+        }
+
+        .workflow-step {
+            background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+            padding: 1.5rem;
+            border-radius: 8px;
+            border-left: 4px solid #6c757d;
+            position: relative;
+            min-height: 100px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .workflow-step.current {
+            border-left-color: #dc3545;
+            background: linear-gradient(135deg, #fff5f5 0%, #ffe6e6 100%);
+        }
+
+        .workflow-step.automated {
+            border-left-color: #28a745;
+            background: linear-gradient(135deg, #f0fff4 0%, #d4edda 100%);
+        }
+
+        .workflow-step h4 {
+            color: #1e3a5f;
+            margin-bottom: 0.5rem;
+            font-size: 1.1rem;
+        }
+
+        .workflow-step .time {
+            font-size: 0.9rem;
+            color: #666;
+            margin-top: 0.5rem;
+        }
+
+        .workflow-step .time.saved {
+            color: #28a745;
+            font-weight: bold;
+        }
+
+        .automation-badge {
+            display: inline-block;
+            padding: 0.3rem 0.8rem;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            margin-top: 0.5rem;
+        }
+
+        .badge-high {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .badge-medium {
+            background: #fff3cd;
+            color: #856404;
+        }
+
+        .badge-low {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        .arrow {
+            text-align: center;
+            font-size: 2rem;
+            color: #6c757d;
+        }
+
+        .arrow.automated-arrow {
+            color: #28a745;
+        }
+
+        .ai-enhancement {
+            background: linear-gradient(135deg, #e3f2fd 0%, #bbdefb 100%);
+            padding: 1rem;
+            border-radius: 8px;
+            border-left: 4px solid #2196f3;
+        }
+
+        .ai-enhancement h5 {
+            color: #1976d2;
+            margin-bottom: 0.5rem;
+        }
+
+        .ai-enhancement ul {
+            margin-left: 1.2rem;
+            font-size: 0.9rem;
+        }
+
+        .legend {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            margin-bottom: 2rem;
+        }
+
+        .legend h3 {
+            color: #1e3a5f;
+            margin-bottom: 1rem;
+        }
+
+        .legend-items {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1rem;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .legend-box {
+            width: 30px;
+            height: 30px;
+            border-radius: 5px;
+            border-left: 4px solid;
+        }
+
+        .legend-box.current {
+            background: linear-gradient(135deg, #fff5f5 0%, #ffe6e6 100%);
+            border-left-color: #dc3545;
+        }
+
+        .legend-box.automated {
+            background: linear-gradient(135deg, #f0fff4 0%, #d4edda 100%);
+            border-left-color: #28a745;
+        }
+
+        .stats-panel {
+            background: linear-gradient(135deg, #1e3a5f 0%, #2d5a8c 100%);
+            color: white;
+            padding: 2rem;
+            border-radius: 10px;
+            margin-bottom: 2rem;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1.5rem;
+            margin-top: 1rem;
+        }
+
+        .stat-item {
+            text-align: center;
+        }
+
+        .stat-value {
+            font-size: 2.5rem;
+            font-weight: bold;
+            color: #4fc3f7;
+            margin-bottom: 0.5rem;
+        }
+
+        .stat-label {
+            font-size: 1rem;
+            opacity: 0.9;
+        }
+
+        @media (max-width: 768px) {
+            .workflow-row {
+                grid-template-columns: 1fr;
+            }
+
+            .arrow {
+                transform: rotate(90deg);
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Interactive Workflow Automation Diagrams</h1>
+            <p>Visualize the transformation from manual processes to AI-powered workflows</p>
+        </header>
+
+        <div class="controls">
+            <h3>Select Workflow to Visualize:</h3>
+            <div class="workflow-selector">
+                <button class="workflow-btn active" onclick="showWorkflow('intake')">Client Intake</button>
+                <button class="workflow-btn" onclick="showWorkflow('contract')">Contract Review</button>
+                <button class="workflow-btn" onclick="showWorkflow('discovery')">Document Discovery</button>
+                <button class="workflow-btn" onclick="showWorkflow('billing')">Billing & Time Entry</button>
+            </div>
+        </div>
+
+        <div class="legend">
+            <h3>Legend</h3>
+            <div class="legend-items">
+                <div class="legend-item">
+                    <div class="legend-box current"></div>
+                    <span><strong>Current Manual Process</strong> - Time-intensive, error-prone</span>
+                </div>
+                <div class="legend-item">
+                    <div class="legend-box automated"></div>
+                    <span><strong>AI-Automated Process</strong> - Fast, accurate, scalable</span>
+                </div>
+            </div>
+        </div>
+
+        <div id="stats-intake" class="stats-panel">
+            <h2>Client Intake Process - Impact Summary</h2>
+            <div class="stats-grid">
+                <div class="stat-item">
+                    <div class="stat-value">79%</div>
+                    <div class="stat-label">Time Reduction</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-value">3.5 → 0.75</div>
+                    <div class="stat-label">Hours Per Client</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-value">95%</div>
+                    <div class="stat-label">Fewer Errors</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-value">$225K</div>
+                    <div class="stat-label">Annual Savings (50 clients/mo)</div>
+                </div>
+            </div>
+        </div>
+
+        <div id="workflow-intake" class="diagram-container">
+            <h2 style="color: #1e3a5f; margin-bottom: 1.5rem;">Client Intake Workflow Transformation</h2>
+
+            <div class="workflow-diagram">
+                <!-- Step 1 -->
+                <div class="workflow-row">
+                    <div class="workflow-step current">
+                        <h4>1. Initial Contact Capture</h4>
+                        <p>Manual entry from phone calls, emails, web forms into spreadsheet or practice management system</p>
+                        <div class="time">⏱️ Current: 15 minutes</div>
+                        <span class="automation-badge badge-high">High Automation Potential</span>
+                    </div>
+                    <div class="arrow">→</div>
+                    <div class="workflow-step automated">
+                        <h4>1. AI-Powered Contact Capture</h4>
+                        <div class="ai-enhancement">
+                            <h5>🤖 AI Enhancements:</h5>
+                            <ul>
+                                <li>Automatic form data extraction</li>
+                                <li>Email parsing and categorization</li>
+                                <li>Auto-populate contact records</li>
+                                <li>Smart field validation</li>
+                            </ul>
+                        </div>
+                        <div class="time saved">⏱️ With AI: 2 minutes (87% faster)</div>
+                    </div>
+                </div>
+
+                <!-- Step 2 -->
+                <div class="workflow-row">
+                    <div class="workflow-step current">
+                        <h4>2. Conflict Check</h4>
+                        <p>Manual search through client database, opposing parties, related entities</p>
+                        <div class="time">⏱️ Current: 20 minutes</div>
+                        <span class="automation-badge badge-high">High Automation Potential</span>
+                    </div>
+                    <div class="arrow">→</div>
+                    <div class="workflow-step automated">
+                        <h4>2. Automated Conflict Analysis</h4>
+                        <div class="ai-enhancement">
+                            <h5>🤖 AI Enhancements:</h5>
+                            <ul>
+                                <li>Instant multi-database search</li>
+                                <li>Pattern recognition for name variations</li>
+                                <li>Related entity identification</li>
+                                <li>Comprehensive conflict report</li>
+                            </ul>
+                        </div>
+                        <div class="time saved">⏱️ With AI: 1 minute (95% faster)</div>
+                    </div>
+                </div>
+
+                <!-- Step 3 -->
+                <div class="workflow-row">
+                    <div class="workflow-step current">
+                        <h4>3. Case Merit Assessment</h4>
+                        <p>Attorney reviews case facts, researches similar cases, evaluates viability</p>
+                        <div class="time">⏱️ Current: 30 minutes</div>
+                        <span class="automation-badge badge-medium">Medium Automation Potential</span>
+                    </div>
+                    <div class="arrow">→</div>
+                    <div class="workflow-step automated">
+                        <h4>3. AI-Assisted Case Evaluation</h4>
+                        <div class="ai-enhancement">
+                            <h5>🤖 AI Enhancements:</h5>
+                            <ul>
+                                <li>Similar case analysis</li>
+                                <li>Success probability scoring</li>
+                                <li>Key legal issue identification</li>
+                                <li>Pre-populated assessment memo</li>
+                            </ul>
+                        </div>
+                        <div class="time saved">⏱️ With AI: 10 minutes (67% faster)</div>
+                    </div>
+                </div>
+
+                <!-- Step 4 -->
+                <div class="workflow-row">
+                    <div class="workflow-step current">
+                        <h4>4. Document Collection</h4>
+                        <p>Email client document checklist, follow up, manually organize uploaded files</p>
+                        <div class="time">⏱️ Current: 45 minutes</div>
+                        <span class="automation-badge badge-high">High Automation Potential</span>
+                    </div>
+                    <div class="arrow">→</div>
+                    <div class="workflow-step automated">
+                        <h4>4. Smart Document Portal</h4>
+                        <div class="ai-enhancement">
+                            <h5>🤖 AI Enhancements:</h5>
+                            <ul>
+                                <li>Automated checklist generation</li>
+                                <li>Client portal with auto-reminders</li>
+                                <li>Document classification and organization</li>
+                                <li>Completeness verification</li>
+                            </ul>
+                        </div>
+                        <div class="time saved">⏱️ With AI: 5 minutes (89% faster)</div>
+                    </div>
+                </div>
+
+                <!-- Step 5 -->
+                <div class="workflow-row">
+                    <div class="workflow-step current">
+                        <h4>5. Engagement Letter Drafting</h4>
+                        <p>Find template, manually customize terms, fees, scope of work</p>
+                        <div class="time">⏱️ Current: 40 minutes</div>
+                        <span class="automation-badge badge-high">High Automation Potential</span>
+                    </div>
+                    <div class="arrow">→</div>
+                    <div class="workflow-step automated">
+                        <h4>5. Intelligent Document Generation</h4>
+                        <div class="ai-enhancement">
+                            <h5>🤖 AI Enhancements:</h5>
+                            <ul>
+                                <li>Auto-populated client details</li>
+                                <li>Practice area-specific clauses</li>
+                                <li>Dynamic fee structures</li>
+                                <li>Instant quality checks</li>
+                            </ul>
+                        </div>
+                        <div class="time saved">⏱️ With AI: 5 minutes (88% faster)</div>
+                    </div>
+                </div>
+
+                <!-- Step 6 -->
+                <div class="workflow-row">
+                    <div class="workflow-step current">
+                        <h4>6. Matter Setup</h4>
+                        <p>Create matter in system, assign team, set up billing, create folders</p>
+                        <div class="time">⏱️ Current: 20 minutes</div>
+                        <span class="automation-badge badge-high">High Automation Potential</span>
+                    </div>
+                    <div class="arrow">→</div>
+                    <div class="workflow-step automated">
+                        <h4>6. Automated Matter Initialization</h4>
+                        <div class="ai-enhancement">
+                            <h5>🤖 AI Enhancements:</h5>
+                            <ul>
+                                <li>One-click matter creation</li>
+                                <li>Auto team assignment based on expertise</li>
+                                <li>Pre-configured billing arrangements</li>
+                                <li>Standard folder structure setup</li>
+                            </ul>
+                        </div>
+                        <div class="time saved">⏱️ With AI: 2 minutes (90% faster)</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Additional workflows (hidden by default) -->
+        <div id="workflow-contract" class="diagram-container" style="display: none;">
+            <h2 style="color: #1e3a5f; margin-bottom: 1.5rem;">Contract Review Workflow Transformation</h2>
+            <p style="margin-bottom: 2rem;">Contract review automation coming soon in this interactive demo...</p>
+        </div>
+
+        <div id="workflow-discovery" class="diagram-container" style="display: none;">
+            <h2 style="color: #1e3a5f; margin-bottom: 1.5rem;">Document Discovery Workflow Transformation</h2>
+            <p style="margin-bottom: 2rem;">Discovery automation coming soon in this interactive demo...</p>
+        </div>
+
+        <div id="workflow-billing" class="diagram-container" style="display: none;">
+            <h2 style="color: #1e3a5f; margin-bottom: 1.5rem;">Billing & Time Entry Workflow Transformation</h2>
+            <p style="margin-bottom: 2rem;">Billing automation coming soon in this interactive demo...</p>
+        </div>
+
+        <div style="text-align: center; margin: 2rem 0;">
+            <a href="intake-process.html" style="color: #2d5a8c; text-decoration: none; font-weight: 600;">← Back to Full Intake Process</a>
+            |
+            <a href="index.html" style="color: #2d5a8c; text-decoration: none; font-weight: 600;">Home</a>
+        </div>
+    </div>
+
+    <script>
+        function showWorkflow(type) {
+            // Hide all workflows
+            document.querySelectorAll('[id^="workflow-"]').forEach(el => {
+                el.style.display = 'none';
+            });
+
+            // Hide all stats
+            document.querySelectorAll('[id^="stats-"]').forEach(el => {
+                el.style.display = 'none';
+            });
+
+            // Remove active class from all buttons
+            document.querySelectorAll('.workflow-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+
+            // Show selected workflow
+            document.getElementById('workflow-' + type).style.display = 'block';
+
+            // Show stats if available
+            const statsEl = document.getElementById('stats-' + type);
+            if (statsEl) {
+                statsEl.style.display = 'block';
+            }
+
+            // Add active class to clicked button
+            event.target.classList.add('active');
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,829 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CognitiFlow - Client Intake & Workflow Assessment</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            background: #f8f9fa;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        header {
+            background: linear-gradient(135deg, #1e3a5f 0%, #2d5a8c 100%);
+            color: white;
+            padding: 2rem 0;
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+
+        header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 0.5rem;
+        }
+
+        header p {
+            font-size: 1.2rem;
+            opacity: 0.9;
+        }
+
+        .back-link {
+            display: inline-block;
+            margin-bottom: 1rem;
+            color: #2d5a8c;
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        .back-link:hover {
+            color: #1e3a5f;
+        }
+
+        .section {
+            background: white;
+            padding: 2rem;
+            margin-bottom: 2rem;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        .section h2 {
+            color: #1e3a5f;
+            margin-bottom: 1.5rem;
+            padding-bottom: 0.5rem;
+            border-bottom: 3px solid #4fc3f7;
+        }
+
+        .section h3 {
+            color: #2d5a8c;
+            margin: 1.5rem 0 1rem;
+        }
+
+        .process-step {
+            background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+            border-radius: 8px;
+            border-left: 4px solid #4fc3f7;
+        }
+
+        .process-step h4 {
+            color: #1e3a5f;
+            margin-bottom: 1rem;
+            font-size: 1.3rem;
+        }
+
+        .step-number {
+            display: inline-block;
+            width: 35px;
+            height: 35px;
+            background: #4fc3f7;
+            color: white;
+            border-radius: 50%;
+            text-align: center;
+            line-height: 35px;
+            font-weight: bold;
+            margin-right: 10px;
+        }
+
+        .workflow-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 1.5rem 0;
+        }
+
+        .workflow-table th {
+            background: #1e3a5f;
+            color: white;
+            padding: 1rem;
+            text-align: left;
+            font-weight: 600;
+        }
+
+        .workflow-table td {
+            padding: 1rem;
+            border-bottom: 1px solid #e9ecef;
+        }
+
+        .workflow-table tr:hover {
+            background: #f8f9fa;
+        }
+
+        .automation-level {
+            display: inline-block;
+            padding: 0.3rem 0.8rem;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            font-weight: 600;
+        }
+
+        .automation-high {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .automation-medium {
+            background: #fff3cd;
+            color: #856404;
+        }
+
+        .automation-low {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        .value-metric {
+            display: flex;
+            align-items: center;
+            margin: 1rem 0;
+            padding: 1rem;
+            background: #f8f9fa;
+            border-radius: 8px;
+        }
+
+        .value-metric .icon {
+            font-size: 2.5rem;
+            margin-right: 1rem;
+        }
+
+        .value-metric .content h4 {
+            color: #1e3a5f;
+            margin-bottom: 0.3rem;
+        }
+
+        .value-metric .content p {
+            color: #666;
+        }
+
+        .questionnaire {
+            background: white;
+            padding: 2rem;
+            border-radius: 10px;
+        }
+
+        .question-group {
+            margin-bottom: 2rem;
+            padding-bottom: 2rem;
+            border-bottom: 1px solid #e9ecef;
+        }
+
+        .question-group:last-child {
+            border-bottom: none;
+        }
+
+        .question-group label {
+            display: block;
+            font-weight: 600;
+            color: #1e3a5f;
+            margin-bottom: 0.5rem;
+        }
+
+        .question-group input[type="text"],
+        .question-group textarea,
+        .question-group select {
+            width: 100%;
+            padding: 0.8rem;
+            border: 2px solid #e9ecef;
+            border-radius: 5px;
+            font-size: 1rem;
+            font-family: inherit;
+        }
+
+        .question-group textarea {
+            min-height: 100px;
+            resize: vertical;
+        }
+
+        .question-group input:focus,
+        .question-group textarea:focus,
+        .question-group select:focus {
+            outline: none;
+            border-color: #4fc3f7;
+        }
+
+        .checkbox-group {
+            margin: 0.5rem 0;
+        }
+
+        .checkbox-group label {
+            display: inline;
+            font-weight: normal;
+            margin-left: 0.5rem;
+        }
+
+        .btn {
+            background: #4fc3f7;
+            color: white;
+            padding: 12px 30px;
+            border: none;
+            border-radius: 50px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .btn:hover {
+            background: #29b6f6;
+            transform: translateY(-2px);
+        }
+
+        .info-box {
+            background: #e3f2fd;
+            border-left: 4px solid #2196f3;
+            padding: 1rem;
+            margin: 1rem 0;
+            border-radius: 5px;
+        }
+
+        .info-box h4 {
+            color: #1976d2;
+            margin-bottom: 0.5rem;
+        }
+
+        .roi-calculator {
+            background: linear-gradient(135deg, #1e3a5f 0%, #2d5a8c 100%);
+            color: white;
+            padding: 2rem;
+            border-radius: 10px;
+            margin: 2rem 0;
+        }
+
+        .roi-calculator h3 {
+            color: white;
+            margin-bottom: 1.5rem;
+        }
+
+        .calculator-input {
+            margin-bottom: 1.5rem;
+        }
+
+        .calculator-input label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+        }
+
+        .calculator-input input {
+            width: 100%;
+            padding: 0.8rem;
+            border: none;
+            border-radius: 5px;
+            font-size: 1rem;
+        }
+
+        .calculator-result {
+            background: rgba(255,255,255,0.1);
+            padding: 1.5rem;
+            border-radius: 8px;
+            margin-top: 1.5rem;
+        }
+
+        .calculator-result h4 {
+            color: #4fc3f7;
+            font-size: 1.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .result-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 0.5rem 0;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .result-item:last-child {
+            border-bottom: none;
+        }
+
+        .result-value {
+            font-weight: bold;
+            color: #4fc3f7;
+            font-size: 1.2rem;
+        }
+
+        @media (max-width: 768px) {
+            header h1 {
+                font-size: 1.8rem;
+            }
+
+            .workflow-table {
+                font-size: 0.9rem;
+            }
+
+            .workflow-table th,
+            .workflow-table td {
+                padding: 0.5rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="container">
+            <h1>Client Intake & Workflow Assessment</h1>
+            <p>Discover automation opportunities and quantify value for your law firm</p>
+        </div>
+    </header>
+
+    <div class="container">
+        <a href="index.html" class="back-link">← Back to Home</a>
+
+        <!-- Overview Section -->
+        <div class="section">
+            <h2>The CognitiFlow Intake Process</h2>
+            <p>Our comprehensive intake process is designed to understand your firm's unique workflows, identify high-impact automation opportunities, and quantify the value AI can deliver to your practice. This systematic approach ensures we design solutions that align perfectly with your operational needs and strategic goals.</p>
+
+            <div class="info-box">
+                <h4>Why This Matters</h4>
+                <p>Every law firm operates differently. Our detailed intake process ensures we don't just implement technology – we transform workflows in ways that directly address your specific pain points and multiply your team's effectiveness.</p>
+            </div>
+        </div>
+
+        <!-- 5-Step Process -->
+        <div class="section">
+            <h2>Our 5-Phase Intake Methodology</h2>
+
+            <div class="process-step">
+                <h4><span class="step-number">1</span>Initial Consultation & Discovery</h4>
+                <p><strong>Duration:</strong> 60-90 minutes</p>
+                <p><strong>Objective:</strong> Understand your firm's structure, practice areas, and strategic goals</p>
+                <p><strong>Activities:</strong></p>
+                <ul style="margin-left: 2rem; margin-top: 0.5rem;">
+                    <li>Review firm size, structure, and practice area distribution</li>
+                    <li>Identify current pain points and bottlenecks</li>
+                    <li>Discuss technology stack and existing systems</li>
+                    <li>Define success metrics and ROI expectations</li>
+                    <li>Establish project timeline and budget parameters</li>
+                </ul>
+            </div>
+
+            <div class="process-step">
+                <h4><span class="step-number">2</span>Workflow Mapping & Documentation</h4>
+                <p><strong>Duration:</strong> 1-2 weeks</p>
+                <p><strong>Objective:</strong> Create detailed maps of existing workflows across all practice areas</p>
+                <p><strong>Activities:</strong></p>
+                <ul style="margin-left: 2rem; margin-top: 0.5rem;">
+                    <li>Shadow key team members to observe daily workflows</li>
+                    <li>Document step-by-step processes for core activities</li>
+                    <li>Identify handoff points, decision nodes, and bottlenecks</li>
+                    <li>Catalog data sources, document types, and system integrations</li>
+                    <li>Measure time spent on each workflow component</li>
+                </ul>
+            </div>
+
+            <div class="process-step">
+                <h4><span class="step-number">3</span>Automation Opportunity Analysis</h4>
+                <p><strong>Duration:</strong> 3-5 days</p>
+                <p><strong>Objective:</strong> Evaluate each workflow component for automation potential and impact</p>
+                <p><strong>Activities:</strong></p>
+                <ul style="margin-left: 2rem; margin-top: 0.5rem;">
+                    <li>Assess automation feasibility for each task (High/Medium/Low)</li>
+                    <li>Calculate potential time savings per workflow</li>
+                    <li>Evaluate data quality and system integration requirements</li>
+                    <li>Prioritize opportunities by ROI and implementation complexity</li>
+                    <li>Identify quick wins vs. strategic transformation initiatives</li>
+                </ul>
+            </div>
+
+            <div class="process-step">
+                <h4><span class="step-number">4</span>Value Quantification & ROI Modeling</h4>
+                <p><strong>Duration:</strong> 2-3 days</p>
+                <p><strong>Objective:</strong> Build comprehensive financial model showing projected returns</p>
+                <p><strong>Activities:</strong></p>
+                <ul style="margin-left: 2rem; margin-top: 0.5rem;">
+                    <li>Calculate current cost per workflow (labor hours × rates)</li>
+                    <li>Project time savings from automation implementation</li>
+                    <li>Estimate error reduction and quality improvements</li>
+                    <li>Model capacity increases and revenue opportunities</li>
+                    <li>Calculate payback period and 3-year ROI</li>
+                </ul>
+            </div>
+
+            <div class="process-step">
+                <h4><span class="step-number">5</span>Recommendation Report & Roadmap</h4>
+                <p><strong>Duration:</strong> 1 week</p>
+                <p><strong>Objective:</strong> Deliver actionable recommendations with phased implementation plan</p>
+                <p><strong>Deliverables:</strong></p>
+                <ul style="margin-left: 2rem; margin-top: 0.5rem;">
+                    <li>Executive summary with key findings and recommendations</li>
+                    <li>Detailed workflow diagrams with automation opportunities highlighted</li>
+                    <li>ROI analysis and financial projections</li>
+                    <li>Prioritized automation roadmap (Phase 1, 2, 3)</li>
+                    <li>Technical architecture and integration requirements</li>
+                    <li>Implementation timeline and resource requirements</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Workflow Deconstruction Example -->
+        <div class="section">
+            <h2>Workflow Deconstruction Example: Client Intake Process</h2>
+            <p>Here's how we break down a typical legal workflow to identify automation opportunities:</p>
+
+            <table class="workflow-table">
+                <thead>
+                    <tr>
+                        <th>Workflow Step</th>
+                        <th>Current Time</th>
+                        <th>Automation Level</th>
+                        <th>Time w/ AI</th>
+                        <th>Value Created</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><strong>Initial Contact Capture</strong><br>Phone, email, web form entry</td>
+                        <td>15 min</td>
+                        <td><span class="automation-level automation-high">High</span></td>
+                        <td>2 min</td>
+                        <td>87% time reduction, zero data entry errors</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Conflict Check</strong><br>Search existing clients/matters</td>
+                        <td>20 min</td>
+                        <td><span class="automation-level automation-high">High</span></td>
+                        <td>1 min</td>
+                        <td>95% time reduction, comprehensive search</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Preliminary Assessment</strong><br>Evaluate case merit and fit</td>
+                        <td>30 min</td>
+                        <td><span class="automation-level automation-medium">Medium</span></td>
+                        <td>10 min</td>
+                        <td>67% time reduction, AI-assisted analysis</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Document Collection</strong><br>Request and organize client docs</td>
+                        <td>45 min</td>
+                        <td><span class="automation-level automation-high">High</span></td>
+                        <td>5 min</td>
+                        <td>89% time reduction, automated follow-up</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Engagement Letter Prep</strong><br>Draft and customize agreement</td>
+                        <td>40 min</td>
+                        <td><span class="automation-level automation-high">High</span></td>
+                        <td>5 min</td>
+                        <td>88% time reduction, zero template errors</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Fee Agreement Review</strong><br>Attorney review and approval</td>
+                        <td>15 min</td>
+                        <td><span class="automation-level automation-low">Low</span></td>
+                        <td>12 min</td>
+                        <td>20% time reduction, AI highlights key terms</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Client Communication</strong><br>Send documents, answer questions</td>
+                        <td>25 min</td>
+                        <td><span class="automation-level automation-medium">Medium</span></td>
+                        <td>8 min</td>
+                        <td>68% time reduction, automated FAQ responses</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Matter Setup in System</strong><br>Create matter, assign team, etc.</td>
+                        <td>20 min</td>
+                        <td><span class="automation-level automation-high">High</span></td>
+                        <td>2 min</td>
+                        <td>90% time reduction, automatic setup</td>
+                    </tr>
+                    <tr style="background: #f8f9fa; font-weight: bold;">
+                        <td><strong>TOTAL PER CLIENT</strong></td>
+                        <td><strong>3.5 hours</strong></td>
+                        <td></td>
+                        <td><strong>45 min</strong></td>
+                        <td><strong>79% Overall Time Reduction</strong></td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <div class="info-box" style="margin-top: 1.5rem;">
+                <h4>Real-World Impact</h4>
+                <p>For a firm processing 50 new clients per month, this automation saves 125 hours monthly (1,500 hours annually). At an average paralegal/associate rate of $150/hour, that's <strong>$225,000 in annual cost savings</strong> – capacity that can be redirected to billable work or client service improvements.</p>
+            </div>
+        </div>
+
+        <!-- Value Metrics -->
+        <div class="section">
+            <h2>How We Measure & Deliver Value</h2>
+
+            <div class="value-metric">
+                <div class="icon">⏱️</div>
+                <div class="content">
+                    <h4>Time Efficiency</h4>
+                    <p>Measure hours saved per workflow, per attorney, and firm-wide. Track before/after metrics to quantify productivity gains.</p>
+                </div>
+            </div>
+
+            <div class="value-metric">
+                <div class="icon">🎯</div>
+                <div class="content">
+                    <h4>Error Reduction</h4>
+                    <p>Identify error-prone steps (data entry, document generation) and measure quality improvements post-automation.</p>
+                </div>
+            </div>
+
+            <div class="value-metric">
+                <div class="icon">💰</div>
+                <div class="content">
+                    <h4>Cost Savings</h4>
+                    <p>Calculate direct cost reductions from reduced labor hours and avoided errors/rework. Include opportunity cost of freed capacity.</p>
+                </div>
+            </div>
+
+            <div class="value-metric">
+                <div class="icon">📈</div>
+                <div class="content">
+                    <h4>Capacity Increase</h4>
+                    <p>Measure increased caseload capacity without adding headcount. Quantify revenue opportunities from improved throughput.</p>
+                </div>
+            </div>
+
+            <div class="value-metric">
+                <div class="icon">😊</div>
+                <div class="content">
+                    <h4>Client Satisfaction</h4>
+                    <p>Track response times, communication frequency, and client feedback. Monitor NPS scores before and after implementation.</p>
+                </div>
+            </div>
+
+            <div class="value-metric">
+                <div class="icon">🔒</div>
+                <div class="content">
+                    <h4>Compliance & Risk</h4>
+                    <p>Evaluate compliance improvements through automated checks, audit trails, and standardized processes.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- ROI Calculator -->
+        <div class="roi-calculator">
+            <h3>Quick ROI Calculator</h3>
+            <p style="margin-bottom: 1.5rem;">Estimate the potential value of workflow automation for your firm:</p>
+
+            <div class="calculator-input">
+                <label for="attorneys">Number of Attorneys:</label>
+                <input type="number" id="attorneys" value="10" min="1">
+            </div>
+
+            <div class="calculator-input">
+                <label for="newClients">New Clients Per Month:</label>
+                <input type="number" id="newClients" value="20" min="1">
+            </div>
+
+            <div class="calculator-input">
+                <label for="hourlyRate">Average Billable Rate ($/hour):</label>
+                <input type="number" id="hourlyRate" value="300" min="1">
+            </div>
+
+            <div class="calculator-input">
+                <label for="adminTime">Admin Hours Per Attorney Per Week:</label>
+                <input type="number" id="adminTime" value="15" min="1">
+            </div>
+
+            <button class="btn" onclick="calculateROI()">Calculate Potential ROI</button>
+
+            <div class="calculator-result" id="results" style="display: none;">
+                <h4>Projected Annual Impact</h4>
+                <div class="result-item">
+                    <span>Hours Saved Annually:</span>
+                    <span class="result-value" id="hoursSaved">-</span>
+                </div>
+                <div class="result-item">
+                    <span>Cost Savings:</span>
+                    <span class="result-value" id="costSavings">-</span>
+                </div>
+                <div class="result-item">
+                    <span>Additional Billable Capacity:</span>
+                    <span class="result-value" id="billableCapacity">-</span>
+                </div>
+                <div class="result-item">
+                    <span>Total Value Created:</span>
+                    <span class="result-value" id="totalValue">-</span>
+                </div>
+                <div class="result-item">
+                    <span>Payback Period (est.):</span>
+                    <span class="result-value" id="payback">-</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Assessment Questionnaire -->
+        <div class="section">
+            <h2>Workflow Assessment Questionnaire</h2>
+            <p>Complete this questionnaire to help us understand your firm's automation opportunities. We'll use this information to prepare a customized analysis for our initial consultation.</p>
+
+            <form class="questionnaire" id="assessmentForm">
+                <div class="question-group">
+                    <label>1. Firm Name *</label>
+                    <input type="text" name="firmName" required>
+                </div>
+
+                <div class="question-group">
+                    <label>2. Your Name and Role *</label>
+                    <input type="text" name="contactName" required>
+                </div>
+
+                <div class="question-group">
+                    <label>3. Contact Email *</label>
+                    <input type="text" name="email" required>
+                </div>
+
+                <div class="question-group">
+                    <label>4. Firm Size *</label>
+                    <select name="firmSize" required>
+                        <option value="">Select...</option>
+                        <option value="solo">Solo Practitioner</option>
+                        <option value="2-5">2-5 Attorneys</option>
+                        <option value="6-15">6-15 Attorneys</option>
+                        <option value="16-50">16-50 Attorneys</option>
+                        <option value="51+">51+ Attorneys</option>
+                    </select>
+                </div>
+
+                <div class="question-group">
+                    <label>5. Primary Practice Areas (check all that apply) *</label>
+                    <div class="checkbox-group">
+                        <input type="checkbox" name="practice" value="corporate" id="corp">
+                        <label for="corp">Corporate Law</label>
+                    </div>
+                    <div class="checkbox-group">
+                        <input type="checkbox" name="practice" value="litigation" id="lit">
+                        <label for="lit">Litigation</label>
+                    </div>
+                    <div class="checkbox-group">
+                        <input type="checkbox" name="practice" value="realestate" id="re">
+                        <label for="re">Real Estate</label>
+                    </div>
+                    <div class="checkbox-group">
+                        <input type="checkbox" name="practice" value="ip" id="ip">
+                        <label for="ip">Intellectual Property</label>
+                    </div>
+                    <div class="checkbox-group">
+                        <input type="checkbox" name="practice" value="employment" id="emp">
+                        <label for="emp">Employment Law</label>
+                    </div>
+                    <div class="checkbox-group">
+                        <input type="checkbox" name="practice" value="family" id="fam">
+                        <label for="fam">Family Law</label>
+                    </div>
+                    <div class="checkbox-group">
+                        <input type="checkbox" name="practice" value="other" id="oth">
+                        <label for="oth">Other</label>
+                    </div>
+                </div>
+
+                <div class="question-group">
+                    <label>6. What are your biggest workflow pain points? *</label>
+                    <textarea name="painPoints" required placeholder="e.g., Document review takes too long, client intake is manual and error-prone, matter setup is time-consuming..."></textarea>
+                </div>
+
+                <div class="question-group">
+                    <label>7. Which processes consume the most non-billable time? *</label>
+                    <textarea name="timeSinks" required placeholder="e.g., Client intake, document drafting, conflict checks, time entry, billing..."></textarea>
+                </div>
+
+                <div class="question-group">
+                    <label>8. Current Technology Stack</label>
+                    <textarea name="techStack" placeholder="List your current practice management, document management, billing, and other key systems..."></textarea>
+                </div>
+
+                <div class="question-group">
+                    <label>9. Approximate monthly new client volume *</label>
+                    <input type="text" name="clientVolume" required>
+                </div>
+
+                <div class="question-group">
+                    <label>10. What would successful AI implementation look like for your firm? *</label>
+                    <textarea name="successVision" required placeholder="Describe your ideal outcome – what processes would be automated, what would your team focus on instead, what metrics would improve..."></textarea>
+                </div>
+
+                <div class="question-group">
+                    <label>11. Timeline for Implementation *</label>
+                    <select name="timeline" required>
+                        <option value="">Select...</option>
+                        <option value="immediate">Immediate (within 1 month)</option>
+                        <option value="1-3months">1-3 months</option>
+                        <option value="3-6months">3-6 months</option>
+                        <option value="6-12months">6-12 months</option>
+                        <option value="exploring">Just exploring options</option>
+                    </select>
+                </div>
+
+                <div class="question-group">
+                    <label>12. Budget Range (optional)</label>
+                    <select name="budget">
+                        <option value="">Prefer not to say</option>
+                        <option value="under25k">Under $25,000</option>
+                        <option value="25-50k">$25,000 - $50,000</option>
+                        <option value="50-100k">$50,000 - $100,000</option>
+                        <option value="100k+">$100,000+</option>
+                    </select>
+                </div>
+
+                <div class="question-group">
+                    <label>13. Additional Comments or Questions</label>
+                    <textarea name="comments" placeholder="Any other information you'd like to share or questions you have..."></textarea>
+                </div>
+
+                <button type="submit" class="btn">Submit Assessment</button>
+            </form>
+        </div>
+
+        <!-- Next Steps -->
+        <div class="section">
+            <h2>What Happens After Assessment?</h2>
+
+            <div class="process-step">
+                <h4><span class="step-number">1</span>Review & Preparation (2-3 days)</h4>
+                <p>Our team reviews your questionnaire responses and conducts preliminary research on your practice areas and typical workflows.</p>
+            </div>
+
+            <div class="process-step">
+                <h4><span class="step-number">2</span>Initial Consultation (60-90 min)</h4>
+                <p>We meet to discuss your responses in detail, answer questions, and outline potential automation opportunities we've identified.</p>
+            </div>
+
+            <div class="process-step">
+                <h4><span class="step-number">3</span>Proposal & Engagement (1 week)</h4>
+                <p>We deliver a detailed proposal outlining scope, timeline, deliverables, and investment required for the full intake and implementation process.</p>
+            </div>
+
+            <div class="process-step">
+                <h4><span class="step-number">4</span>Kick-Off & Discovery</h4>
+                <p>Upon agreement, we begin the comprehensive 5-phase intake process detailed above, culminating in your custom automation roadmap.</p>
+            </div>
+        </div>
+    </div>
+
+    <footer style="background: #1a1a1a; color: white; padding: 2rem 0; margin-top: 3rem; text-align: center;">
+        <p>&copy; 2026 CognitiFlow. All rights reserved.</p>
+        <p style="margin-top: 0.5rem;"><a href="index.html" style="color: #4fc3f7; text-decoration: none;">Return to Home</a></p>
+    </footer>
+
+    <script>
+        function calculateROI() {
+            // Get input values
+            const attorneys = parseInt(document.getElementById('attorneys').value) || 0;
+            const newClients = parseInt(document.getElementById('newClients').value) || 0;
+            const hourlyRate = parseInt(document.getElementById('hourlyRate').value) || 0;
+            const adminTime = parseInt(document.getElementById('adminTime').value) || 0;
+
+            // Calculate metrics
+            // Assume 40% reduction in admin time with automation
+            const adminReduction = 0.40;
+            const weeklyHoursSaved = attorneys * adminTime * adminReduction;
+            const annualHoursSaved = weeklyHoursSaved * 50; // 50 working weeks
+
+            // Intake automation: 2.5 hours saved per client
+            const intakeHoursSaved = newClients * 12 * 2.5;
+
+            const totalHoursSaved = annualHoursSaved + intakeHoursSaved;
+
+            // Calculate cost savings (assume 60% of hourly rate for cost)
+            const costSavings = totalHoursSaved * (hourlyRate * 0.6);
+
+            // Calculate billable capacity (assume 50% can be converted to billable)
+            const billableHours = totalHoursSaved * 0.5;
+            const billableCapacity = billableHours * hourlyRate;
+
+            const totalValue = costSavings + billableCapacity;
+
+            // Estimate implementation cost (roughly $50k-75k for mid-size firm)
+            const estimatedCost = 50000 + (attorneys * 2500);
+            const paybackMonths = Math.round((estimatedCost / totalValue) * 12);
+
+            // Display results
+            document.getElementById('hoursSaved').textContent = totalHoursSaved.toLocaleString() + ' hours';
+            document.getElementById('costSavings').textContent = '$' + costSavings.toLocaleString();
+            document.getElementById('billableCapacity').textContent = '$' + billableCapacity.toLocaleString();
+            document.getElementById('totalValue').textContent = '$' + totalValue.toLocaleString();
+            document.getElementById('payback').textContent = paybackMonths + ' months';
+
+            document.getElementById('results').style.display = 'block';
+        }
+
+        // Form submission handler
+        document.getElementById('assessmentForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            alert('Thank you for your interest! In a production environment, this form would submit your responses to CognitiFlow for review. A team member would contact you within 1-2 business days to schedule your initial consultation.\n\nFor now, this is a demonstration of the intake process workflow.');
+        });
+    </script>
+</body>
+</html>
